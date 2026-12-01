@@ -19,18 +19,18 @@ V=[-175,-100,0,100,175]
 W=[-x for x in KP[::-1]+MP[::-1]]+[0]*32+MP+KP
 N=0
 B=24000
-T={}
+T={};K=[0]*13
 S=[0,0,0]
 def tx(m):return "".join("abcdefgh"[(a&3)*2+((a>>2)&1)]+str((a>>2)+1) for a in m[0])
 def ps(z):
  f=z.split()
- return [[1,2,-1,-2,0]["bBwW".find(ch)] for ch in f[0]],1 if f[1]=="b" else -1
+ return [[1,2,-1,-2,0]["bBwW".find(ch)] for ch in f[0]],1 if f[1]=="b"else-1
 def gn(b,s):
  c=[];t=[]
  for a in range(32):
   p=b[a]
   if p*s<=0:continue
-  k=abs(p)==2;d=(0,1,2,3) if k else ((0,1),(2,3))[s<0]
+  k=abs(p)==2;d=(0,1,2,3)if k else((0,1),(2,3))[s<0]
   b[a]=0;jf(b,a,d,(a,),0,0,0,c,s,not k);b[a]=p
   for e in d:
    u=P[a][e]
@@ -44,7 +44,7 @@ def jf(b,q,d,ph,cm,km,cs,o,s,mn):
   v=b[i]
   if v*s>=0:continue
   y=True;b[i]=0
-  nm=cm|(1<<i);nk=km|((1<<i) if abs(v)==2 else 0);ns=cs+(100 if abs(v)==1 else 175)
+  nm=cm|(1<<i);nk=km|((1<<i) if abs(v)==2 else 0);ns=cs+V[abs(v)+2]
   if mn and (l>=28 if s==1 else l<4):o.append((ph+(l,),nm,nk,True,ns))
   else:jf(b,l,d,ph+(l,),nm,nk,ns,o,s,mn)
   b[i]=v
@@ -72,7 +72,7 @@ def qs(b,s,al,be,pl):
  if N>B:raise Exception
  a,c,d=S;v=(a+c+(a*(24-d))//96)*s
  if v>=be:return v
- if v>al:al=v
+ al=max(al,v)
  m=gn(b,s)
  if not m:return -M+pl
  if not m[0][1]:return al
@@ -86,18 +86,18 @@ def qs(b,s,al,be,pl):
    al=v
    if al>=be:return al
  return al
-def od(m,t):
- m.sort(key=lambda x:(1000000 if x==t else 0)+(x[4] if x[1] else 0),reverse=True)
+def od(m,t,p):
+ m.sort(key=lambda x:1000000*(x==t)+500000*(x==K[p])+(x[1]and x[4]or 0),reverse=True)
 def sr(b,s,d,al,be,pl):
  global N
  N+=1
  if N>B:raise Exception
  if d<=0:return qs(b,s,al,be,pl)
- k=(tuple(b),s);e=T.get(k);t=e[3] if e else None
+ k=(tuple(b),s);e=T.get(k);t=e[3]if e else None
  if e and e[0]>=d and (e[2]==0 or e[2]==1 and e[1]>=be or e[2]==2 and e[1]<=al):return e[1]
  m=gn(b,s)
  if not m:return -M+pl
- od(m,t)
+ od(m,t,pl)
  bs=-M-1;bm=None;ao=al
  for x in m:
   p=mk(b,x,s)
@@ -105,8 +105,8 @@ def sr(b,s,d,al,be,pl):
   except Exception:um(b,x,s,p);raise
   um(b,x,s,p)
   if v>bs:bs=v;bm=x
-  if bs>al:al=bs
-  if al>=be:T[k]=(d,bs,1,bm);return bs
+  al=max(al,bs)
+  if al>=be:K[pl]=bm;T[k]=(d,bs,1,bm);return bs
  T[k]=(d,bs,0 if bs>ao else 2,bm);return bs
 def rt(b,s,lg):
  global N,B
@@ -122,14 +122,14 @@ def rt(b,s,lg):
  for d in range(1,13):
   N=0
   try:
-   cb=None;cv=-M-1;al=-M-1;od(m,None)
+   cb=None;cv=-M-1;al=-M-1;od(m,None,0)
    for x in m:
     p=mk(b,x,s)
     try:v=-sr(b,-s,d-1,-M,-al,1)
     except Exception:um(b,x,s,p);raise
     um(b,x,s,p)
     if v>cv:cv=v;cb=x
-    if v>al:al=v
+    al=max(al,v)
    if cb is not None:bs=cb
    if cv>M-100:break
   except Exception:break
